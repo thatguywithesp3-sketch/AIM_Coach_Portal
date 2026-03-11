@@ -378,6 +378,29 @@ const ClubDashboard = () => {
   const [selectedPeriod, setSelectedPeriod] = useState('Weekly');
   const [clubBranding, setClubBranding] = useState(null);
 
+  const createFallbackDashboardData = () => ({
+    stats: {
+      teamCount: 0,
+      coachCount: 0,
+      playerCount: 0,
+      activeTeams: 0,
+      drills: {
+        totalUploaded: 0,
+        awaitingAnnotation: 0,
+        readyForProcessing: 0,
+        analysed: 0,
+        uniqueUsers: 0,
+        uploadedViaApp: 0,
+        uploadedViaPortal: 0,
+      },
+    },
+    recentActivity: [
+      { id: 1, message: 'Dashboard fallback mode is active while API data is unavailable.', time: 'Now' },
+    ],
+    teams: [],
+    highlights: null,
+  });
+
   useEffect(() => {
     loadDashboardData();
   }, [clubId]);
@@ -433,6 +456,8 @@ const ClubDashboard = () => {
     } catch (err) {
       console.error('Error loading dashboard:', err);
       setError(err.response?.data?.message || 'Failed to load dashboard data');
+      setDashboardData(createFallbackDashboardData());
+      setClubBranding(null);
     } finally {
       setLoading(false);
     }
@@ -468,17 +493,6 @@ const ClubDashboard = () => {
     );
   }
 
-  // ─── Error ───
-  if (error) {
-    return (
-      <AppLayout>
-        <Container maxWidth={false} sx={{ mt: 4, px: { xs: 2, sm: 3, md: 4 } }}>
-          <Alert severity="error">{error}</Alert>
-        </Container>
-      </AppLayout>
-    );
-  }
-
   const heroBackgroundImage = clubBranding?.heroImageUrl || null;
   const clubBadgeUrl = clubBranding?.badgeUrl || null;
   const clubName = activeContext?.clubName || 'Club Dashboard';
@@ -488,6 +502,13 @@ const ClubDashboard = () => {
   return (
     <AppLayout>
       <Box sx={{ pb: 10 }}>
+        {error && (
+          <Container maxWidth={false} sx={{ mt: 2, px: { xs: 2, sm: 3, md: 4 } }}>
+            <Alert severity="warning">
+              {error}. Showing fallback dashboard view.
+            </Alert>
+          </Container>
+        )}
         {/* ═══════════════════════════════════════════
             HERO SECTION
         ═══════════════════════════════════════════ */}
