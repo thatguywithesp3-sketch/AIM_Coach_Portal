@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { store } from '../store';
 import { setAccessToken, logout } from '../store/authSlice';
+import { ALWAYS_DUMMY_MODE, mockFetchResponse } from './mock/mockRouter';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:4003/api/v1';
 
@@ -60,6 +61,7 @@ const refreshAccessToken = async () => {
  * and proactively refresh it if needed.
  */
 const ensureFreshToken = async () => {
+  if (ALWAYS_DUMMY_MODE) return;
   const state = store.getState();
   const token = state.auth.accessToken;
   if (!token) return;
@@ -86,6 +88,10 @@ const ensureFreshToken = async () => {
  * Signature matches fetch() — pass url and options as usual.
  */
 const fetchWithAuth = async (url, options = {}) => {
+  if (ALWAYS_DUMMY_MODE) {
+    return mockFetchResponse(url, options);
+  }
+
   // Proactive: refresh if token is close to expiring
   await ensureFreshToken();
 

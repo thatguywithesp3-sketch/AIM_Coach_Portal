@@ -14,7 +14,7 @@ import {
 } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/Download';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import axios from 'axios';
+import { ALWAYS_DUMMY_MODE, getMockApiResult } from '../../api/mock/mockRouter';
 
 const PlayerOnboarding = () => {
   const [searchParams] = useSearchParams();
@@ -47,6 +47,13 @@ const PlayerOnboarding = () => {
     }
 
     try {
+      if (ALWAYS_DUMMY_MODE) {
+        const mockResponse = getMockApiResult({ method: 'get', url: `/onboarding/validate/${token}` });
+        setInvitationData(mockResponse.data || {});
+        setError(null);
+        return;
+      }
+
       // Use base API URL without /v1 suffix for public onboarding routes
       const apiBaseUrl = process.env.REACT_APP_API_URL
         ? process.env.REACT_APP_API_URL.replace('/api/v1', '/api')
@@ -105,36 +112,6 @@ const PlayerOnboarding = () => {
     );
   }
 
-  if (error) {
-    return (
-      <Box sx={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        bgcolor: '#f5f5f5',
-        p: 2
-      }}>
-        <Container maxWidth="sm">
-          <Paper sx={{ p: 4, textAlign: 'center' }}>
-            <Typography variant="h5" gutterBottom color="error">
-              Onboarding Error
-            </Typography>
-            <Alert severity="error" sx={{ mt: 2, mb: 3 }}>
-              {error}
-            </Alert>
-            <Button
-              variant="contained"
-              onClick={() => window.location.href = 'https://aim.app'}
-            >
-              Go to AIM Website
-            </Button>
-          </Paper>
-        </Container>
-      </Box>
-    );
-  }
-
   return (
     <Box sx={{
       minHeight: '100vh',
@@ -143,6 +120,11 @@ const PlayerOnboarding = () => {
     }}>
       <Container maxWidth="md">
         <Paper sx={{ p: 4 }}>
+          {error && (
+            <Alert severity="warning" sx={{ mb: 3 }}>
+              {error}. Showing fallback onboarding content.
+            </Alert>
+          )}
           {/* Header */}
           <Box sx={{ textAlign: 'center', mb: 4 }}>
             <CheckCircleIcon sx={{ fontSize: 60, color: 'success.main', mb: 2 }} />

@@ -7,6 +7,7 @@
 import { base64ToBlob, generateUniqueFileName, constructFrameUrl } from "../../utils/videoUtils";
 import axios from "axios";
 import apiClient from "../../api/client";
+import { ALWAYS_DUMMY_MODE } from "../../api/mock/mockRouter";
 
 /**
  * Upload extracted frame to GCP
@@ -16,6 +17,14 @@ import apiClient from "../../api/client";
  */
 export const uploadExtractedFrame = async (base64Image, videoFile) => {
   try {
+    if (ALWAYS_DUMMY_MODE) {
+      const frameFileName = generateUniqueFileName(videoFile || { name: "dummy.mp4" }, "_frame", "jpg");
+      return {
+        frameFileName,
+        frameUrl: `https://picsum.photos/seed/${encodeURIComponent(frameFileName)}/1280/720`,
+      };
+    }
+
     // Convert base64 to blob
     const frameBlob = base64ToBlob(base64Image, "image/jpeg");
 
@@ -69,6 +78,10 @@ export const uploadExtractedFrame = async (base64Image, videoFile) => {
  */
 export const getSignedUrl = async (fileName, contentType = "image/jpeg", size = 0) => {
   try {
+    if (ALWAYS_DUMMY_MODE) {
+      return "https://example.com/mock-upload";
+    }
+
     const response = await apiClient.post("/uploads/batch/presigned-urls", {
       videos: [
         {
@@ -98,6 +111,11 @@ export const getSignedUrl = async (fileName, contentType = "image/jpeg", size = 
  */
 export const uploadToGCP = async (signedUrl, file, onProgress) => {
   try {
+    if (ALWAYS_DUMMY_MODE) {
+      if (onProgress) onProgress(100);
+      return;
+    }
+
     await axios.put(signedUrl, file, {
       headers: {
         "Content-Type": file.type,

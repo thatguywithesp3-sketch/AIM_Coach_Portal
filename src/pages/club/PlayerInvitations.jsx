@@ -45,6 +45,7 @@ import AppLayout from '../../components/AppLayout';
 import RequireRole from '../../components/RequireRole';
 import clubService from '../../api/clubService';
 import InvitePlayerDialog from '../../components/InvitePlayerDialog';
+import { ALWAYS_DUMMY_MODE } from '../../api/mock/mockRouter';
 
 const PlayerInvitations = () => {
   const { clubId } = useParams();
@@ -324,6 +325,15 @@ const PlayerInvitations = () => {
   const handleInvitePlayer = async (invitationData) => {
     try {
       console.log('PlayerInvitations: handleInvitePlayer called with:', invitationData);
+
+      if (ALWAYS_DUMMY_MODE) {
+        setSuccess(`Invitation sent successfully to ${invitationData.email} (dummy mode)`);
+        setTimeout(() => setSuccess(null), 5000);
+        setInviteDialogOpen(false);
+        await loadInvitations();
+        await loadStats();
+        return;
+      }
 
       let profilePictureUrl = null;
 

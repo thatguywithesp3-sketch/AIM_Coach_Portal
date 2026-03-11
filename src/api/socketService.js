@@ -1,5 +1,6 @@
 import { io } from 'socket.io-client';
 import { store } from '../store';
+import { ALWAYS_DUMMY_MODE } from './mock/mockRouter';
 
 class SocketService {
   constructor() {
@@ -13,6 +14,21 @@ class SocketService {
    */
   connect() {
     console.log('=== SocketService.connect() called ===');
+
+    if (ALWAYS_DUMMY_MODE) {
+      this.connected = true;
+      this.socket = {
+        connected: true,
+        id: 'dummy-socket',
+        emit: () => {},
+        on: () => {},
+        off: () => {},
+        disconnect: () => {
+          this.connected = false;
+        },
+      };
+      return this.socket;
+    }
 
     if (this.socket?.connected) {
       console.log('Socket already connected, returning');

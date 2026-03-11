@@ -43,6 +43,7 @@ import clubService from '../../api/clubService';
 import axios from 'axios';
 import showToast from '../../utils/toast';
 import heic2any from 'heic2any';
+import { ALWAYS_DUMMY_MODE } from '../../api/mock/mockRouter';
 
 const BulkProfilePictureUpload = () => {
   const { clubId } = useParams();
@@ -319,6 +320,16 @@ const BulkProfilePictureUpload = () => {
     try {
       setUploading(true);
       setUploadProgress(0);
+
+      if (ALWAYS_DUMMY_MODE) {
+        setUploadProgress(100);
+        const total = images.length;
+        setUploadResults({ success: total, failed: 0, errors: [] });
+        setShowResults(true);
+        showToast.success(`Successfully updated ${total} profile pictures (dummy mode)!`);
+        handleClearAll();
+        return;
+      }
 
       // Step 1: Generate pre-signed URLs (10% progress)
       const imagesForUpload = images.map((file, index) => {

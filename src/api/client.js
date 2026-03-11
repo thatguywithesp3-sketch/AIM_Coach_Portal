@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { store } from '../store';
 import { setAccessToken, logout } from '../store/authSlice';
+import { ALWAYS_DUMMY_MODE, mockAxiosAdapter } from './mock/mockRouter';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:4003/api/v1';
 
@@ -14,6 +15,12 @@ const apiClient = axios.create({
 // Request interceptor - attach access token to requests
 apiClient.interceptors.request.use(
   (config) => {
+    if (ALWAYS_DUMMY_MODE) {
+      // Force all API traffic through mock adapter in demo mode.
+      config.adapter = mockAxiosAdapter;
+      return config;
+    }
+
     const state = store.getState();
     const accessToken = state.auth.accessToken;
 

@@ -20,6 +20,7 @@ import {
 } from "@mui/material";
 import axios from "axios";
 import { drillConeConfig, drillTypeOptions } from "../../utils/drillConeConfig";
+import { ALWAYS_DUMMY_MODE } from "../../api/mock/mockRouter";
 
 /**
  * ManualConeDetection Component
@@ -78,6 +79,21 @@ function ManualConeDetection({ frameUrl, onSubmit, autoRunYolo = true, gameType 
     setError(null);
 
     try {
+      if (ALWAYS_DUMMY_MODE) {
+        const detections = [
+          { x: 220, y: 310, confidence: 0.95, detection_method: "auto", id: `yolo-${Date.now()}-1` },
+          { x: 360, y: 290, confidence: 0.92, detection_method: "auto", id: `yolo-${Date.now()}-2` },
+          { x: 520, y: 270, confidence: 0.90, detection_method: "auto", id: `yolo-${Date.now()}-3` },
+          { x: 680, y: 290, confidence: 0.89, detection_method: "auto", id: `yolo-${Date.now()}-4` },
+          { x: 840, y: 320, confidence: 0.91, detection_method: "auto", id: `yolo-${Date.now()}-5` },
+          { x: 980, y: 350, confidence: 0.88, detection_method: "auto", id: `yolo-${Date.now()}-6` },
+          { x: 1120, y: 380, confidence: 0.87, detection_method: "auto", id: `yolo-${Date.now()}-7` },
+        ];
+        setYoloMarkers(detections);
+        setError(null);
+        return;
+      }
+
       const response = await axios.post(
         `${AI_API_BASE}/yolo/detect_cones_from_url`,
         {

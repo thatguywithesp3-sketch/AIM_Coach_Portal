@@ -22,6 +22,7 @@ import { useParams } from 'react-router-dom';
 import clubService from '../../api/clubService';
 import axios from 'axios';
 import heic2any from 'heic2any';
+import { ALWAYS_DUMMY_MODE } from '../../api/mock/mockRouter';
 
 const EditPlayerDialog = ({ open, onClose, player, onSave, loading = false }) => {
   const { clubId } = useParams();
@@ -105,6 +106,17 @@ const EditPlayerDialog = ({ open, onClose, player, onSave, loading = false }) =>
       setUploading(true);
       setUploadError(null);
       setUploadProgress(0);
+
+      if (ALWAYS_DUMMY_MODE) {
+        const localPreview = URL.createObjectURL(file);
+        setFormData((prev) => ({
+          ...prev,
+          profilePicture: localPreview,
+        }));
+        setProfilePicturePreview(localPreview);
+        setUploadProgress(100);
+        return;
+      }
 
       // Convert HEIC/HEIF to JPEG before uploading for browser compatibility
       const fileName = file.name.toLowerCase();
